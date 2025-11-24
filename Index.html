@@ -1,0 +1,250 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta viewport="width=device-width, initial-scale=1.0">
+    <title>Fitness App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="animated-bg">NO PAIN • NO GAIN</div>
+
+    <div class="container">
+
+        <!-- BMI Calculator -->
+        <div class="box">
+            <h2>⚖️ BMI Calculator</h2>
+            <input type="number" id="bmiHeight" placeholder="Height (cm)">
+            <input type="number" id="bmiWeight" placeholder="Weight (kg)">
+            <button onclick="calculateBMI()">Calculate BMI</button>
+            <p id="bmiResult"></p>
+        </div>
+
+        <!-- Water Reminder -->
+        <div class="box">
+            <h2>💧 Water Reminder</h2>
+            <input type="number" id="waterWeight" placeholder="Your Weight (kg)">
+            <button onclick="calculateWater()">Calculate Water</button>
+            <p id="waterResult"></p>
+        </div>
+
+        <!-- Medicine Reminder -->
+        <div class="box">
+            <h2>💊 Medicine Reminder</h2>
+            <input type="text" id="medName" placeholder="Medicine Name">
+            <input type="time" id="medTime">
+            <button onclick="addMedicine()">Set Reminder</button>
+            <p id="medStatus"></p>
+        </div>
+
+        <!-- Diet Plan -->
+        <div class="box">
+            <h2>🥗 Diet + Exercise Plan</h2>
+            <input type="number" id="age" placeholder="Age">
+            <input type="number" id="height" placeholder="Height (cm)">
+            <input type="number" id="weight" placeholder="Weight (kg)">
+            <button onclick="dailyPlan()">Get Daily Plan</button>
+            <p id="planResult"></p>
+        </div>
+
+        <!-- Developer Info -->
+        <div class="dev-box">
+            <h3>👨‍💻 Developer</h3>
+            <p><b>Manish</b><br>
+            Class 10-B<br>
+            Information Technology</p>
+        </div>
+
+    </div>
+
+    <audio id="alarmSound">
+        <source src="alarm.mp3" type="audio/mpeg">
+    </audio>
+
+<script src="script.js"></script>
+</body>
+</html><style>body {
+    margin: 0;
+    padding: 0;
+    font-family: Poppins, sans-serif;
+    background: linear-gradient(135deg, #f0fff4, #e0f7ff, #fff8e7);
+    color: #0f1d2a;
+}
+
+.animated-bg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 60px;
+    font-weight: 900;
+    color: rgba(0,0,0,0.07);
+    animation: glowPulse 4s infinite alternate;
+    letter-spacing: 5px;
+    pointer-events: none;
+}
+
+@keyframes glowPulse {
+    0% { text-shadow: 0 0 30px #00aaff; }
+    100% { text-shadow: 0 0 60px #00cc66; }
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+    padding-top: 40px;
+}
+
+.box {
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    animation: slideUp 1s ease;
+}
+
+.dev-box {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    padding: 15px;
+    margin: 25px 0;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,0,0,0.15);
+    animation: slideUp 1s ease;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+input, button {
+    width: 95%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+}
+
+button {
+    background: linear-gradient(45deg, #00aaff, #00ff8a);
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+}
+button:hover {
+    transform: scale(1.05);
+}</style><script>// =========================
+// BMI CALCULATOR
+// =========================
+function calculateBMI() {
+    let h = document.getElementById("bmiHeight").value;
+    let w = document.getElementById("bmiWeight").value;
+    let output = document.getElementById("bmiResult");
+
+    if (!h || !w) {
+        output.innerHTML = "⚠️ Please enter height & weight!";
+        return;
+    }
+
+    let bmi = (w / ((h / 100) ** 2)).toFixed(1);
+
+    let status = "";
+    if (bmi < 18.5) status = "Underweight";
+    else if (bmi <= 24.9) status = "Healthy";
+    else if (bmi <= 29.9) status = "Overweight";
+    else status = "Obese";
+
+    output.innerHTML = `Your BMI: <b>${bmi}</b> • <b>${status}</b>`;
+}
+
+
+// =========================
+// WATER REMINDER
+// =========================
+function calculateWater() {
+    let w = document.getElementById("waterWeight").value;
+    let result = document.getElementById("waterResult");
+
+    if (!w) {
+        result.innerHTML = "⚠️ Enter your weight!";
+        return;
+    }
+
+    let waterML = w * 35;
+    let liters = (waterML / 1000).toFixed(2);
+
+    result.innerHTML = `
+        💧 You should drink <b>${liters} Liters</b> of water daily.<br>
+        (Based on 35ml × weight)
+    `;
+}
+
+
+// =========================
+// MEDICINE REMINDER
+// =========================
+let reminders = [];
+let alarmSound = document.getElementById("alarmSound");
+
+function addMedicine() {
+    let name = document.getElementById("medName").value;
+    let time = document.getElementById("medTime").value;
+    let status = document.getElementById("medStatus");
+
+    if (!name || !time) {
+        status.innerHTML = "⚠️ Enter medicine name & time!";
+        return;
+    }
+
+    reminders.push({ name: name, time: time });
+    status.innerHTML = `⏰ Reminder set for <b>${name}</b> at <b>${time}</b>`;
+}
+
+setInterval(() => {
+    let now = new Date();
+    let current = now.getHours().toString().padStart(2, "0") + ":" +
+                  now.getMinutes().toString().padStart(2, "0");
+
+    reminders.forEach(rem => {
+        if (rem.time === current) {
+            alert("💊 Time to take: " + rem.name);
+            alarmSound.play();
+        }
+    });
+}, 1000);
+
+
+// =========================
+// DAILY PLAN
+// =========================
+function dailyPlan() {
+    let age = document.getElementById("age").value;
+    let height = document.getElementById("height").value;
+    let weight = document.getElementById("weight").value;
+    let res = document.getElementById("planResult");
+
+    if (!age || !height || !weight) {
+        res.innerHTML = "⚠️ Fill all details!";
+        return;
+    }
+
+    res.innerHTML = `
+        🌞 <b>Morning:</b> Oats + Fruits + Green Tea <br>
+        🍛 <b>Lunch:</b> Roti + Dal + Veg + Salad <br>
+        🌆 <b>Evening:</b> Nuts + Juice <br>
+        🌙 <b>Dinner:</b> Light Soup <br><br>
+
+        🏋️ <b>Exercise:</b><br>
+        • 20 min walking<br>
+        • 15 min stretching<br>
+        • 10 min breathing<br><br>
+
+        💧 Drink 2–3L water daily.
+    `;
+}</script>
